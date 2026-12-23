@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>SerendiPage｜百本暢銷書盲選 App 原型</title>
+<style>
+  :root {
+    --page-bg: #F3EFE8;
+    --ink: #1F1914;
+    --sub: #665B50;
+    --faint: #988C7F;
+    --line: rgba(43, 33, 24, 0.13);
+    --surface: #FFFFFF;
+    --app-bg: #F7F4EE;
+    --accent: #2563EB;
+    --bar-open: #CBD5E1;
+    --kraft-bg: linear-gradient(155deg, #EFE5D4 0%, #E7D9C3 58%, #DECBA9 100%);
+    --kraft-ink: #2B2118;
+    --kraft-sub: #6D5B47;
+    --kraft-rule: rgba(75, 55, 34, 0.18);
+    --page-edge: #F6F1E7;
+    --page-line: #D6CBB8;
+    --wax: #9E3A2F;
+    --bezel: #1C1C1E;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--page-bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 28px 20px 44px;
+  }
+  .page-head { max-width: 980px; margin: 0 auto 24px; }
+  .page-head h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
+  .page-head p { margin: 6px 0 0; font-size: 14px; color: var(--sub); line-height: 1.55; }
+  .layout {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  /* Phone Shell */
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    height: 780px;
+    border: 11px solid var(--bezel);
+    border-radius: 48px;
+    background: var(--app-bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(28,22,15,0.18), 0 0 0 1px rgba(0,0,0,0.08);
+    flex-shrink: 0;
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 22px 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .island { width: 92px; height: 22px; border-radius: 999px; background: #0E0E10; }
+  .battery { display: flex; align-items: center; gap: 5px; font-size: 10px; }
+  .bat-box { width: 20px; height: 10px; border-radius: 3px; border: 1.2px solid var(--ink); padding: 1.5px; display: flex; align-items: center; }
+  .bat-fill { width: 80%; height: 100%; border-radius: 1px; background: var(--ink); }
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px 10px;
+  }
+  .brand-title { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; display: block; }
+  .brand-sub { font-size: 11px; color: var(--sub); display: block; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .prog-pill {
+    font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+  }
+  .shelf-btn {
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .shelf-btn.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
+
+  /* Card Stage */
+  .stage {
+    flex: 1;
+    padding: 6px 20px 10px;
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .peek {
+    position: absolute;
+    border-radius: 6px 18px 18px 6px;
+    border: 1px solid var(--kraft-rule);
+    pointer-events: none;
+  }
+  .peek-2 { left: 32px; right: 32px; top: 18px; bottom: 2px; background: #DFD3BF; opacity: 0.65; }
+  .peek-1 { left: 26px; right: 26px; top: 12px; bottom: 6px; background: #E7DCC9; opacity: 0.85; }
+
+  .card-wrap {
+    flex: 1;
+    position: relative;
+    z-index: 2;
+    touch-action: none;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    transition: transform 200ms cubic-bezier(0.22,1,0.36,1), opacity 180ms ease;
+    cursor: pointer;
+  }
+  .card-wrap.dragging { transition: none; }
+  .card-wrap.fly-left { transform: translateX(-430px) rotate(-14deg) !important; opacity: 0; }
+
+  .swipe-badge {
+    position: absolute; top: 18px; z-index: 10;
+    background: rgba(0,0,0,0.72); color: #FFF; border-radius: 999px;
+    padding: 4px 12px; font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    display: none; pointer-events: none;
+  }
+  .swipe-badge.right { right: 18px; }
+  .swipe-badge.left { left: 18px; }
+
+  /* Unopened Kraft-Wrapped Book */
+  .kraft-book {
+    flex: 1;
+    position: relative;
+    border-radius: 6px 18px 18px 6px;
+    background: var(--kraft-bg);
+    color: var(--kraft-ink);
+    border: 1px solid var(--kraft-rule);
+    box-shadow: 7px 6px 0 -1px var(--page-edge), 7px 6px 0 0 var(--page-line), 0 18px 34px rgba(55,39,20,0.18);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .spine-crease {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 22px; pointer-events: none;
+    background: linear-gradient(90deg, rgba(60,40,18,0.22) 0%, rgba(255,255,255,0.45) 36%, rgba(80,55,25,0.18) 62%, rgba(255,255,255,0.32) 78%, transparent 100%);
+  }
+  .page-lines {
+    position: absolute; right: 0; top: 8px; bottom: 8px; width: 4px; pointer-events: none;
+    background: repeating-linear-gradient(180deg, transparent 0px, transparent 3px, var(--kraft-rule) 3px, var(--kraft-rule) 4px);
+  }
+  .kraft-inner {
+    flex: 1; padding: 22px 22px 18px 34px; display: flex; flex-direction: column;
+  }
+  .stamp-row { display: flex; justify-content: space-between; align-items: center; }
+  .no-stamp {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; color: var(--kraft-sub); letter-spacing: 1.5px;
+    border: 1px solid var(--kraft-rule); border-radius: 4px; padding: 2px 7px;
+  }
+  .vibe-tag {
+    font-size: 12px; font-weight: 600; color: var(--kraft-ink);
+    background: rgba(255,255,255,0.62); border: 1px solid var(--kraft-rule);
+    border-radius: 999px; padding: 4px 11px;
+  }
+  .sealed-label { font-size: 11px; color: var(--kraft-sub); margin-top: 22px; letter-spacing: 2.5px; }
+  .hook-text { font-size: 23px; line-height: 1.48; font-weight: 700; margin-top: 12px; letter-spacing: -0.2px; }
+  .kraft-div { height: 1px; background: var(--kraft-rule); margin: 22px 0 16px; }
+  .clues-head { font-size: 11px; color: var(--kraft-sub); letter-spacing: 1.5px; margin-bottom: 10px; }
+  .clue-row { display: flex; gap: 10px; align-items: baseline; font-size: 15px; line-height: 1.45; margin-bottom: 9px; }
+  .clue-num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--kraft-sub); opacity: 0.85; }
+  .tear-strip {
+    margin-top: auto; border-top: 1.5px dashed var(--kraft-rule); padding-top: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .tear-title { font-size: 13px; font-weight: 700; }
+  .tear-sub { font-size: 11px; color: var(--kraft-sub); margin-top: 2px; }
+  .wax-seal {
+    width: 40px; height: 40px; border-radius: 999px; background: var(--wax); color: #FFF8F2;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.28), 0 4px 10px rgba(0,0,0,0.24); flex-shrink: 0;
+  }
+
+  /* Revealed Book Card */
+  .reveal-card {
+    flex: 1; border-radius: 22px; background: var(--surface); border: 1px solid var(--line);
+    box-shadow: 0 14px 34px rgba(30,22,12,0.10); padding: 16px 18px 14px;
+    display: flex; flex-direction: column; align-items: center; overflow-y: auto;
+    animation: spReveal 260ms cubic-bezier(0.22,1,0.36,1);
+    cursor: grab;
+  }
+  @keyframes spReveal {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .reveal-top { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .genre-pill {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: rgba(37, 99, 235, 0.08); border-radius: 999px; padding: 4px 10px;
+  }
+  .cover-3d {
+    position: relative; width: 174px; height: 252px; flex-shrink: 0;
+    border-radius: 3px 8px 8px 3px;
+    box-shadow: 5px 4px 0 -1px var(--page-edge), 5px 4px 0 0 var(--page-line), 0 16px 28px rgba(25,18,10,0.22);
+    overflow: hidden; background: var(--kraft-bg);
+  }
+  .cover-3d img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover-sheen {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(255,255,255,0.34) 0%, rgba(0,0,0,0.22) 4%, rgba(255,255,255,0.18) 8%, transparent 15%);
+  }
+  .cover-fallback {
+    width: 100%; height: 100%; padding: 20px 16px 16px 22px; display: flex; flex-direction: column;
+    justify-content: space-between; background: linear-gradient(155deg, #2D2620, #1C1713); color: #F7EFE4; text-align: left;
+  }
+  .book-title { font-size: 19px; font-weight: 800; line-height: 1.32; margin-top: 14px; text-align: center; }
+  .book-author { font-size: 13px; color: var(--sub); margin-top: 3px; text-align: center; }
+  .angle-box {
+    width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+    background: var(--app-bg); border: 1px solid rgba(43,33,24,0.08);
+  }
+  .angle-label { font-size: 11px; font-weight: 600; color: var(--sub); margin-bottom: 4px; }
+  .angle-text { font-size: 13px; line-height: 1.55; }
+  .hook-echo { width: 100%; margin-top: 8px; font-size: 12px; color: var(--faint); font-style: italic; text-align: center; }
+
+  /* Action Bar */
+  .actions { display: flex; gap: 10px; padding: 8px 18px 16px; align-items: center; }
+  .btn-round {
+    width: 48px; height: 48px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); font-size: 16px; cursor: pointer; flex-shrink: 0;
+  }
+  .btn-round:disabled { opacity: 0.35; cursor: default; }
+  .btn-pill {
+    flex: 1; height: 48px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600;
+    cursor: pointer; padding: 0 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .btn-pill.primary {
+    border: none; background: #231C16; color: #FFFDF9; box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+  }
+  .home-ind { display: flex; justify-content: center; padding-bottom: 8px; }
+  .home-ind div { width: 124px; height: 4px; border-radius: 999px; background: rgba(0,0,0,0.18); }
+
+  /* Saved Drawer */
+  .saved-view { flex: 1; overflow-y: auto; padding: 6px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .saved-item {
+    display: flex; gap: 12px; border-radius: 16px; padding: 11px;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .mini-cover {
+    width: 54px; height: 78px; flex-shrink: 0; position: relative;
+    border-radius: 2px 5px 5px 2px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    background: #2B2118;
+  }
+  .mini-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Side Telemetry */
+  .side { flex: 1 1 340px; max-width: 540px; min-width: 300px; display: flex; flex-direction: column; gap: 18px; }
+  .side h2 { margin: 0; font-size: 19px; font-weight: 700; }
+  .side-sub { font-size: 13px; color: var(--sub); margin-top: 4px; line-height: 1.5; }
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--sub);
+    padding: 6px 12px; font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+  .chip.on { background: var(--ink); color: #FFF; border-color: var(--ink); font-weight: 600; }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metric-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); }
+  .metric-label { font-size: 12px; color: var(--sub); }
+  .metric-val { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .panel { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--surface); }
+  .bar-row { display: grid; grid-template-columns: 88px 1fr 56px; gap: 8px; align-items: center; font-size: 13px; margin-top: 9px; }
+  .bar-track { position: relative; height: 12px; background: #EDE7DD; border-radius: 6px; overflow: hidden; }
+  .bar-open { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar-open); border-radius: 6px; }
+  .bar-save { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 6px; }
+  .legend { display: flex; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--sub); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .guide { font-size: 13px; color: var(--sub); line-height: 1.85; }
+  .guide strong { color: var(--ink); display: block; }
+
+  @media (max-width: 480px) {
+    body { padding: 0; background: var(--app-bg); }
+    .page-head { display: none; }
+    .layout { gap: 16px; }
+    .phone { width: 100%; height: 100dvh; border: none; border-radius: 0; box-shadow: none; }
+    .status-bar { display: none; }
+    .side { padding: 16px; min-width: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="page-head">
+    <h1>SerendiPage｜百本暢銷書盲選 App 原型</h1>
+    <p>100 本台灣暢銷書實測：未拆封前為擬真牛皮紙包裝書本，單張滑動篩選、輕觸撕開封套揭曉真實書封與跨類型推薦理由。</p>
+  </div>
+
+  <div class="layout">
+    <div class="phone" id="phone"></div>
+    <div class="side" id="side"></div>
+  </div>
+
+<script>
+const BOOKS = [{"id":1,"t":"蛤蟆先生去看心理師","a":"羅伯·狄保德","g":"心理勵志","v":"被溫柔敲醒","h":"如果你一直在照顧別人的情緒，誰來照顧你？","c":["一場意想不到的談話","童年留下的舊習慣","慢慢學會為自己負責"],"r":"用一隻蟾蜍的諮商過程，讓沒讀過心理學的人也能看懂自己。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/07/af/02/07af02fb-ad45-f1b1-7990-0e09501d80e4/9781134687152.jpg/600x600bb.jpg"},{"id":2,"t":"凝視太陽：面對死亡恐懼","a":"歐文·亞隆","g":"心理勵志","v":"與自己和解","h":"如果敢直視最害怕的那件事，人生會不會反而變得更自由？","c":["關於告別的恐懼","治療室裡的真實故事","把恐懼變成活著的動力"],"r":"從《蛤蟆先生去看心理師》延伸：一樣談心理，但這次從死亡切入，談怎麼更用力地活。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication/v4/b0/63/b5/b063b5b7-6286-65d5-05c3-38159a92b925/9780470894019.jpg/600x600bb.jpg"},{"id":3,"t":"我可能錯了","a":"比約恩·納提科·林德布勞","g":"心理勵志","v":"慢慢變好","h":"一個差點當上財務長的人，為什麼跑去森林裡出家十七年？","c":["放下一切的選擇","森林裡的修行日常","承認自己可能錯了"],"r":"商業世界的成功者轉身走向內在，適合對『成功』開始懷疑的人。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication6/v4/c8/d8/71/c8d87176-812f-1551-6125-a93573c60944/50277.jpg/600x600bb.jpg"},{"id":4,"t":"別對每件事都有反應","a":"枡野俊明","g":"心理勵志","v":"深夜獨處","h":"如果每件事都不必回應，你會多出多少力氣？","c":["禪寺住持的日常練習","放過自己的方法","少一點內耗"],"r":"把禪修變成可以立刻做的小練習，給容易被情緒牽著走的人。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication125/v4/b5/fc/1c/b5fc1caf-0a88-b2f6-3e66-e5e0d9e1cdfa/9780525508212.d.jpg/600x600bb.jpg"},{"id":5,"t":"你願意，人生就會值得：蔡康永的情商課3","a":"蔡康永","g":"心理勵志","v":"關係練習","h":"情商不是討好別人，而是學會怎麼對待自己？","c":["像水滴一樣慢慢累積","人際裡的分寸","把焦點放回自己"],"r":"從人際關係談回自我價值，適合常在關係裡委屈自己的人。","u":"https://cdn.readmoo.com/cover/d6/k6eljcd.jpg?v=1731551905"},{"id":6,"t":"世界盡頭的咖啡館","a":"約翰·史崔勒基","g":"心理勵志","v":"慢慢變好","h":"在世界的盡頭，有一家咖啡館只問你三個問題。","c":["一趟迷路的旅程","三個關於人生的提問","為什麼而存在"],"r":"用寓言小說的方式談人生意義，哲學問題讀起來像故事。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/92/44/54/92445443-ed55-0838-3dfa-ea2057f6fc1c/70d943d8-2226-4073-9bf7-ea63331fc35d_cover_image.png/600x600bb.jpg"},{"id":7,"t":"想哭就哭吧，你不需要那麼懂事","a":"Peter Su","g":"心理勵志","v":"被溫柔敲醒","h":"從小被稱讚『很懂事』的你，有多久沒有好好哭過了？","c":["懂事背後的委屈","允許脆弱","溫柔的插畫文字"],"r":"寫給習慣堅強的大人，用柔軟的方式鬆開緊繃。","u":"https://cdn.readmoo.com/cover/a4/6lhai6e.jpg?v=1740357896"},{"id":8,"t":"把日子慢慢變好","a":"黃山料","g":"心理勵志","v":"慢慢變好","h":"日子不是突然變好的，而是一天一天慢慢變好的。","c":["生活裡的小片段","溫柔的文字","陪伴低潮的片刻"],"r":"短篇文字適合睡前翻幾頁，給想找回生活節奏的人。","u":"https://webcdn2.ebook.hyread.com.tw/bookcover/410567978626358500320241025011031.jpg"},{"id":9,"t":"生命中最大的寶藏就是你自己","a":"曾寶儀","g":"心理勵志","v":"與自己和解","h":"如果人生是一場把自己煉成光的過程呢？","c":["主持人的生命故事","與自己相處","重新認識自己"],"r":"從名人的真實經歷出發，談自我接納，像朋友聊天一樣。","u":"https://cdn.readmoo.com/cover/gm/ldkboek.jpg?v=1730188746"},{"id":10,"t":"變成自己想望的大人","a":"侯文詠","g":"心理勵志","v":"慢慢變好","h":"你小時候想成為的那種大人，現在變成了嗎？","c":["成長四部曲的最後一篇","理想與現實","成為自己"],"r":"一位醫師作家回望成長，適合站在人生轉彎處的讀者。","u":"https://cdn.readmoo.com/cover/im/qfbqpof.jpg?v=1751521490"},{"id":11,"t":"被討厭的勇氣","a":"岸見一郎、古賀史健","g":"心理勵志","v":"顛覆直覺","h":"如果幸福需要一點『被討厭的勇氣』呢？","c":["青年與哲人的對話","課題分離","活在此時此刻"],"r":"用哲學對話顛覆『為了別人而活』的慣性。","u":"https://covers.openlibrary.org/b/id/10873626-L.jpg"},{"id":12,"t":"我，刀槍不入","a":"大衛·哥金斯","g":"心理勵志","v":"顛覆直覺","h":"一個自認是魯蛇的人，如何把自己逼成海豹部隊隊員？","c":["從谷底出發","超越極限的訓練","直面心中的軟弱"],"r":"極端自律的真實人生，給需要被狠狠推一把的人。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/67/32/aa/6732aaaa-32c8-f113-9e94-7a987d8191ce/9781544512266.jpg/600x600bb.jpg"},{"id":13,"t":"雖然想死，但還是想吃辣炒年糕","a":"白洗嬉","g":"心理勵志","v":"與自己和解","h":"當心情跌到谷底，一碗熱騰騰的食物也能成為活下去的理由。","c":["諮商室裡的對話","憂鬱與日常","小小的渴望"],"r":"用輕盈的筆觸談憂鬱，讓沉重的話題變得可以靠近。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/60/4a/c4/604ac46a-c295-0315-bb0a-17ff24be21d5/1037822218.jpg/600x600bb.jpg"},{"id":14,"t":"活出生命的意義","a":"維克多·弗蘭克","g":"心理勵志","v":"深夜獨處","h":"在最絕望的處境裡，人還能找到活下去的意義嗎？","c":["集中營的經歷","意義治療","選擇面對的態度"],"r":"從極端苦難中提煉人生意義，心理與歷史交會的經典。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/cd/fb/d0/cdfbd09c-eba6-ec75-9048-3ed7737bb97b/9780807014288.jpg/600x600bb.jpg"},{"id":15,"t":"中年之路","a":"詹姆斯·霍利斯","g":"心理勵志","v":"深夜獨處","h":"為什麼人生走到一半，突然不知道自己是誰？","c":["中年的迷惘","重新找到自我","心理學的凝視"],"r":"寫給正在重新定位自己的大人，跨世代都能讀懂。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/fc/9b/0f/fc9b0f45-a97b-5eeb-1efa-9801672c2ced/9781101216699.jpg/600x600bb.jpg"},{"id":16,"t":"高敏感是種天賦","a":"伊麗絲·桑德","g":"心理勵志","v":"與自己和解","h":"如果你總是比別人感受更多，那也許不是缺點。","c":["敏感的人","情緒的細節","把特質變成禮物"],"r":"讓容易受傷的人重新看待自己的敏感。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/7a/e9/d9/7ae9d92d-76f6-f0fd-9d50-73c21cad7d7d/9781805018704.jpg/600x600bb.jpg"},{"id":17,"t":"世界上最透明的故事","a":"杉井光","g":"文學小說","v":"顛覆直覺","h":"有一本書，據說只有拿在手上翻，才會知道它真正的結局。","c":["尋找父親的手稿","推理作家的秘密","紙本書的驚喜"],"r":"一本把閱讀本身變成謎題的小說，適合愛推理也愛驚喜的人。","u":"https://cdn.readmoo.com/cover/jc/iiilrmb.jpg?v=1763117598"},{"id":18,"t":"城與不確定的牆","a":"村上春樹","g":"文學小說","v":"深夜獨處","h":"一座被高牆圍住的城市，收藏著人們遺落的影子。","c":["失去的戀人","牆內與牆外","記憶與夢"],"r":"在奇幻與現實之間漫遊，適合喜歡慢慢讀的人。","u":"https://covers.openlibrary.org/b/id/15092549-L.jpg"},{"id":19,"t":"進烤箱的好日子","a":"李佳穎","g":"文學小說","v":"關係練習","h":"青春期那些說不出口的心事，被寫成了帶刺又好笑的故事。","c":["少女的成長","家庭的拉扯","幽默的筆調"],"r":"台灣小說類年度熱門，用辛辣幽默寫成長。","u":"https://cdn.readmoo.com/cover/mz/gpoitzm.jpg?v=1751245900"},{"id":20,"t":"臺灣漫遊錄","a":"楊双子","g":"文學小說","v":"世界很大","h":"兩個女子沿著鐵道旅行，一路吃遍台灣小吃。","c":["昭和年間的台灣","鐵道與美食","殖民下的相遇"],"r":"用美食與旅行寫歷史，得到國際翻譯文學獎肯定。","u":"https://cdn.readmoo.com/cover/ll/c9hmq9d.jpg?v=1779247052"},{"id":21,"t":"不便利的便利店","a":"金浩然","g":"文學小說","v":"被溫柔敲醒","h":"一間不起眼的便利店，收留了一群找不到位置的人。","c":["深夜的便利商店","邊緣人的相遇","溫暖的幽默"],"r":"韓國療癒小說，用日常小店寫人與人的連結。","u":"https://covers.openlibrary.org/b/id/8157718-L.jpg"},{"id":22,"t":"明日，明日，又明日","a":"嘉布莉·麗文","g":"文學小說","v":"關係練習","h":"兩個從小一起做遊戲的人，友情、競爭與愛交纏了三十年。","c":["電玩設計的世界","漫長的友情","創作與失去"],"r":"以遊戲產業為舞台寫友情，適合喜歡故事也喜歡創作的人。","u":"https://covers.openlibrary.org/b/id/12859975-L.jpg"},{"id":23,"t":"強風吹拂","a":"三浦紫苑","g":"文學小說","v":"慢慢變好","h":"十個互不相識的大學生，為什麼要一起跑完一場接力賽？","c":["大學宿舍的怪咖們","箱根驛傳","一起往前跑"],"r":"運動小說寫出青春的笨拙與熱血，讓不愛運動的人也會感動。","u":"https://covers.openlibrary.org/b/id/15219549-L.jpg"},{"id":24,"t":"素食者","a":"韓江","g":"文學小說","v":"顛覆直覺","h":"一個女人決定不再吃肉，為什麼全家都開始失控？","c":["一個夢","身體的反抗","沉默的暴力"],"r":"諾貝爾文學獎作家的代表作，短篇卻餘韻很長。","u":"https://covers.openlibrary.org/b/id/7412625-L.jpg"},{"id":25,"t":"少年來了","a":"韓江","g":"文學小說","v":"世界很大","h":"一段被噤聲的歷史，透過少年的眼睛被重新看見。","c":["光州的記憶","少年與朋友","集體的傷痛"],"r":"以小說凝視歷史事件，適合想理解他人傷痛的讀者。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication7/v4/e4/10/d1/e410d119-8d0b-94cb-4017-6693e5dcd479/coverArt.1353ca.jpg/600x600bb.jpg"},{"id":26,"t":"白","a":"韓江","g":"文學小說","v":"深夜獨處","h":"如果只用白色的事物，能不能寫出一個人的一生？","c":["白色清單","姊姊的記憶","哀悼與重生"],"r":"詩意的散文小說，像一首關於失去的長詩。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication7/v4/e3/6f/8e/e36f8e42-c2fe-1fcd-c5f4-977a1108d405/coverArt.2d1e1a.jpg/600x600bb.jpg"},{"id":27,"t":"渺小一生","a":"柳原漢雅","g":"文學小說","v":"關係練習","h":"四個好友在紐約生活，其中一人藏著無法說出口的過去。","c":["友情的重量","創傷與陪伴","漫長的一生"],"r":"厚重卻讓人難以放下，寫友情能走到多深。","u":"https://covers.openlibrary.org/b/id/12065783-L.jpg"},{"id":28,"t":"在咖啡冷掉之前","a":"川口俊和","g":"文學小說","v":"關係練習","h":"有一張咖啡座，坐上去就能回到過去，但必須在咖啡冷掉前回來。","c":["地下室的咖啡館","回到過去的規則","來不及說的話"],"r":"奇幻設定包裹著親情與愛情，讀起來溫暖好入口。","u":"https://covers.openlibrary.org/b/id/9334159-L.jpg"},{"id":29,"t":"解憂雜貨店","a":"東野圭吾","g":"文學小說","v":"被溫柔敲醒","h":"把煩惱寫成信投進店裡，隔天就能在牛奶箱收到回覆。","c":["跨越時間的信件","陌生人的煩惱","溫柔的解答"],"r":"推理作家寫的溫暖奇幻，適合想被安慰的時刻。","u":"https://covers.openlibrary.org/b/id/10847627-L.jpg"},{"id":30,"t":"撒哈拉的故事","a":"三毛","g":"文學小說","v":"世界很大","h":"一個女子跟著愛人，住進了沙漠。","c":["沙漠裡的家","異地的鄰居","自由的生活"],"r":"旅行與生活散文的經典，帶你去很遠的地方。","u":"https://cdn.readmoo.com/cover/be/gd7bke8.jpg?v=1721900284"},{"id":31,"t":"家弒服務","a":"芙麗達·麥法登","g":"文學小說","v":"顛覆直覺","h":"一份看似完美的幫傭工作，藏著不能打開的門。","c":["豪宅裡的秘密","不可靠的雇主","接連翻轉"],"r":"節奏飛快的心理驚悚，適合想一口氣讀完的人。","u":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/65/43/ba/6543babc-bcdf-913a-2e97-1d4ff4e01ae2/9783641346546.jpg/600x600bb.jpg"},{"id":32,"t":"82年生的金智英","a":"趙南柱","g":"文學小說","v":"關係練習","h":"一位平凡的女性，為什麼突然開始用別人的語氣說話？","c":["一個女人的一生","家庭與職場","說不出口的疲憊"],"r":"小說寫出許多女性共同的處境，引發廣泛討論。","u":"https://covers.openlibrary.org/b/id/9338903-L.jpg"},{"id":33,"t":"追風箏的孩子","a":"卡勒德·胡賽尼","g":"文學小說","v":"關係練習","h":"兩個少年一起追風箏，卻在某一天永遠改變了彼此。","c":["阿富汗的童年","背叛與贖罪","回家的路"],"r":"友情與罪疚交織的故事，讓人重新思考勇氣。","u":"https://covers.openlibrary.org/b/id/14846827-L.jpg"},{"id":34,"t":"牧羊少年奇幻之旅","a":"保羅·科爾賀","g":"文學小說","v":"世界很大","h":"一個牧羊少年做了同一個夢，於是決定出發去找寶藏。","c":["追隨天命","沙漠與煉金術士","旅程本身"],"r":"寓言式的冒險故事，寫給正在尋找方向的人。","u":"https://covers.openlibrary.org/b/id/7414780-L.jpg"},{"id":35,"t":"小王子","a":"安東尼·聖修伯里","g":"文學小說","v":"被溫柔敲醒","h":"真正重要的東西，眼睛是看不見的。","c":["來自小星球的旅人","馴養與責任","大人的世界"],"r":"寫給大人的童話，每次重讀都會讀到不同的自己。","u":"https://covers.openlibrary.org/b/id/10708272-L.jpg"},{"id":36,"t":"百年孤寂","a":"加布列·賈西亞·馬奎斯","g":"文學小說","v":"世界很大","h":"一個家族七代人的命運，在一座小鎮裡輪迴。","c":["馬康多小鎮","魔幻與現實","家族的孤獨"],"r":"魔幻寫實經典，適合想挑戰長篇文學的人。","u":"https://covers.openlibrary.org/b/id/12627383-L.jpg"},{"id":37,"t":"人間失格","a":"太宰治","g":"文學小說","v":"深夜獨處","h":"一個總是對人陪笑的男人，心裡到底在想什麼？","c":["自我放逐","無法融入人群","告白般的獨白"],"r":"以第一人稱寫出疏離與痛苦，文字冷冽。","u":"https://covers.openlibrary.org/b/id/13190147-L.jpg"},{"id":38,"t":"不能承受的生命之輕","a":"米蘭·昆德拉","g":"文學小說","v":"顛覆直覺","h":"如果人生只能活一次，選擇還有重量嗎？","c":["布拉格的春天","愛與自由","輕與重的哲學"],"r":"小說與哲學交織，適合喜歡思考的讀者。","u":"https://covers.openlibrary.org/b/id/967823-L.jpg"},{"id":39,"t":"挪威的森林","a":"村上春樹","g":"文學小說","v":"深夜獨處","h":"一段青春的戀愛，被死亡與失去的記憶包圍。","c":["大學時代","兩段感情","成長的孤獨"],"r":"村上春樹最廣為人知的作品，寫青春的失落。","u":"https://covers.openlibrary.org/b/id/2237620-L.jpg"},{"id":40,"t":"海邊的卡夫卡","a":"村上春樹","g":"文學小說","v":"顛覆直覺","h":"十五歲少年離家出走，另一頭是一位能和貓說話的老人。","c":["兩條交錯的故事線","命運與預言","圖書館的午後"],"r":"奇幻與現實交錯的長篇，適合愛謎團的讀者。","u":"https://covers.openlibrary.org/b/id/4982600-L.jpg"},{"id":41,"t":"納瓦爾寶典","a":"艾瑞克·喬根森","g":"商業理財","v":"慢慢變好","h":"財富與幸福，能不能用同一套原則來追求？","c":["矽谷投資人的智慧","長期思考","人生選擇"],"r":"商業書也能談人生，適合想同時整理財務與生活的人。","u":"https://covers.openlibrary.org/b/id/10449931-L.jpg"},{"id":42,"t":"原子習慣","a":"詹姆斯·克利爾","g":"商業理財","v":"慢慢變好","h":"如果每天只進步一點點，一年後會差多少？","c":["微小習慣的複利","環境設計","身分認同"],"r":"把行為改變拆成可操作的方法，實用取向。","u":"https://covers.openlibrary.org/b/id/12539702-L.jpg"},{"id":43,"t":"長期買進","a":"周冠男","g":"商業理財","v":"顛覆直覺","h":"投資最難的不是選股，而是忍住不亂動？","c":["財金教授的課堂","自制力","長期投資"],"r":"台灣財金教授談投資紀律，貼近本地投資人。","u":"https://cdn.readmoo.com/cover/ll/jhkoqjl_460x580.jpg"},{"id":44,"t":"持續買進","a":"尼克·馬吉歐利","g":"商業理財","v":"慢慢變好","h":"為什麼有錢人一直買，而不是等低點？","c":["資料科學家的分析","定期投入","面對市場波動"],"r":"用數據談長期投資，降低對漲跌的焦慮。","u":"https://covers.openlibrary.org/b/id/15277938-L.jpg"},{"id":45,"t":"底層邏輯","a":"劉潤","g":"商業理財","v":"顛覆直覺","h":"看懂事情背後的底層邏輯，就比較不會被表象騙？","c":["思考框架","商業與生活","看清問題本質"],"r":"把商業思維拆成可帶走的思考工具。","u":"https://cdn.readmoo.com/cover/gm/lediocc.jpg?v=1700203436"},{"id":46,"t":"逆思維","a":"亞當·格蘭特","g":"商業理財","v":"顛覆直覺","h":"真正聰明的人，會主動承認自己想錯了？","c":["重新思考","科學思維","挑戰成見"],"r":"心理學家談如何更新想法，商業與心理的交界。","u":"https://covers.openlibrary.org/b/id/10470266-L.jpg"},{"id":47,"t":"巨人思維","a":"巨人傑","g":"商業理財","v":"顛覆直覺","h":"一位神秘交易員，願意公開自己多年的投資思路。","c":["從零開始","交易紀律","努力與方法"],"r":"台灣投資圈話題書，談心態與紀律。","u":"https://cdn.readmoo.com/cover/pm/rjpoukq.jpg?v=1711593440"},{"id":48,"t":"一如既往","a":"摩根·豪瑟","g":"商業理財","v":"慢慢變好","h":"世界一直在變，有什麼事情是永遠不會變的？","c":["人性的不變","風險與耐心","歷史的教訓"],"r":"從人性角度看金錢與風險，好讀的短篇。","u":"https://covers.openlibrary.org/b/id/14157635-L.jpg"},{"id":49,"t":"致富心態","a":"摩根·豪瑟","g":"商業理財","v":"顛覆直覺","h":"致富靠的不是聰明，而是行為？","c":["金錢與心理","運氣與風險","知足"],"r":"把理財當成人性課題，適合對股票陌生的人。","u":"https://covers.openlibrary.org/b/id/10389354-L.jpg"},{"id":50,"t":"無限賽局","a":"賽門·西奈克","g":"商業理財","v":"顛覆直覺","h":"如果人生不是一場要贏的比賽，而是一場要延續的遊戲？","c":["有限與無限","長遠眼光","信念與領導"],"r":"用賽局觀念談人生與組織，跳出輸贏。","u":"https://covers.openlibrary.org/b/id/10189716-L.jpg"},{"id":51,"t":"快思慢想","a":"丹尼爾·康納曼","g":"商業理財","v":"顛覆直覺","h":"你以為自己很理性，其實大腦常常偷偷走捷徑。","c":["兩種思考系統","判斷的偏誤","諾貝爾獎得主"],"r":"行為經濟學經典，從心理看決策。","u":"https://covers.openlibrary.org/b/id/13290711-L.jpg"},{"id":52,"t":"與成功有約","a":"史蒂芬·柯維","g":"商業理財","v":"慢慢變好","h":"成功之前，要先成為什麼樣的人？","c":["七個習慣","由內而外","品格與效能"],"r":"自我成長經典，橫跨商業與人生哲學。","u":"https://covers.openlibrary.org/b/id/10079937-L.jpg"},{"id":53,"t":"原則","a":"雷·達利歐","g":"商業理財","v":"顛覆直覺","h":"一個投資人把人生與工作的原則，一條條寫下來。","c":["極度透明","面對錯誤","決策原則"],"r":"創辦人的思考方式，適合喜歡系統化思考的人。","u":"https://covers.openlibrary.org/b/id/8315355-L.jpg"},{"id":54,"t":"從0到1","a":"彼得·提爾、布雷克·馬斯特斯","g":"商業理財","v":"顛覆直覺","h":"為什麼真正的創新，是做出前所未有的東西？","c":["創業與壟斷","反向思考","未來的樣子"],"r":"創投家談創新，觀點犀利。","u":"https://covers.openlibrary.org/b/id/9002334-L.jpg"},{"id":55,"t":"張忠謀自傳全集","a":"張忠謀","g":"傳記回憶錄","v":"世界很大","h":"一位企業家如何從職涯徘徊，走到打造世界級公司？","c":["早年的抉擇","冷酷職場的磨練","台積電的誕生"],"r":"科技史也是人生史，看一個人如何做長遠決定。","u":"https://cdn.readmoo.com/cover/fk/kk8cmaj_460x580.jpg"},{"id":56,"t":"黃仁勳傳","a":"史帝芬·維特","g":"傳記回憶錄","v":"顛覆直覺","h":"一位創辦人如何把一家小公司，帶到全球最搶手的位置？","c":["授權採訪","人格特質","晶片與AI"],"r":"科技人物傳記，看願景如何變成現實。","u":"https://covers.openlibrary.org/b/id/15131358-L.jpg"},{"id":57,"t":"輝達之道","a":"金泰","g":"傳記回憶錄","v":"世界很大","h":"一家公司如何押注一個當時沒人看好的方向？","c":["企業成長史","長期賭注","AI浪潮"],"r":"從企業故事理解科技浪潮。","u":"https://covers.openlibrary.org/b/id/15285698-L.jpg"},{"id":58,"t":"賈伯斯傳","a":"華特·艾薩克森","g":"傳記回憶錄","v":"顛覆直覺","h":"一個追求完美到固執的人，如何改變了我們使用科技的方式？","c":["授權傳記","天才與缺點","創新與美學"],"r":"看創新者的矛盾性格，人物立體。","u":"https://covers.openlibrary.org/b/id/12374726-L.jpg"},{"id":59,"t":"成為：歐巴馬夫人回憶錄","a":"蜜雪兒·歐巴馬","g":"傳記回憶錄","v":"慢慢變好","h":"從芝加哥南區女孩，到住進白宮，她如何成為自己？","c":["家庭與成長","身份與壓力","公共生活"],"r":"真誠的女性成長回憶錄。","u":"https://covers.openlibrary.org/b/id/8824664-L.jpg"},{"id":60,"t":"目送","a":"龍應台","g":"傳記回憶錄","v":"關係練習","h":"所謂父女母子一場，只是意味著彼此目送嗎？","c":["孩子長大離家","父母老去","目送的背影"],"r":"散文寫親情與離別，短篇卻很深。","u":"https://cdn.readmoo.com/cover/fh/j8i9mh8.jpg?v=1653988460"},{"id":61,"t":"親愛的安德烈","a":"龍應台、安德烈","g":"傳記回憶錄","v":"關係練習","h":"媽媽和十八歲的兒子，用通信聊人生。","c":["兩代人的對話","價值觀差異","理解彼此"],"r":"書信往返呈現親子之間的理解與摩擦。","u":"https://cdn.readmoo.com/cover/ea/khhgnf7.jpg?v=1653988447"},{"id":62,"t":"大江大海一九四九","a":"龍應台","g":"傳記回憶錄","v":"世界很大","h":"一個大時代裡，無數普通人被命運推著走。","c":["戰爭與離散","普通人的故事","家族記憶"],"r":"用個人故事書寫歷史，文學與歷史交會。","u":"https://cdn.readmoo.com/cover/li/f9naqko.jpg?v=1761880093"},{"id":63,"t":"安妮日記","a":"安妮·法蘭克","g":"傳記回憶錄","v":"深夜獨處","h":"一個少女躲在密室裡，把心事寫給一位想像中的朋友。","c":["密室生活","少女的成長","戰爭下的日常"],"r":"真實日記，讓歷史變得貼近個人。","u":"https://covers.openlibrary.org/b/id/8584021-L.jpg"},{"id":64,"t":"失控的焦慮世代","a":"強納森·海德特","g":"社會科學","v":"顛覆直覺","h":"手機能不能解釋，為什麼這一代年輕人特別焦慮？","c":["手機與社群","青少年心理","童年的改變"],"r":"社會科學談心理議題，從個人延伸到整個世代。","u":"https://covers.openlibrary.org/b/id/15104803-L.jpg"},{"id":65,"t":"晶片戰爭","a":"克里斯·米勒","g":"社會科學","v":"世界很大","h":"一片小小的晶片，為什麼能牽動全世界的權力？","c":["半導體歷史","國際競局","科技與政治"],"r":"從科技切入國際局勢，讀起來像歷史小說。","u":"https://covers.openlibrary.org/b/id/12968901-L.jpg"},{"id":66,"t":"槍炮、病菌與鋼鐵","a":"賈德·戴蒙","g":"社會科學","v":"顛覆直覺","h":"為什麼是某些文明征服了其他文明？","c":["地理與環境","人類社會演化","大歷史提問"],"r":"跨學科的大哉問，顛覆單一因果的想法。","u":"https://covers.openlibrary.org/b/id/7884018-L.jpg"},{"id":67,"t":"人類大歷史","a":"哈拉瑞","g":"社會科學","v":"世界很大","h":"智人如何從平凡的動物，變成地球的主宰？","c":["認知革命","虛構的故事","人類的未來"],"r":"用宏觀視角看人類，跨歷史與生物。","u":"https://covers.openlibrary.org/b/id/8634250-L.jpg"},{"id":68,"t":"21世紀資本論","a":"湯瑪斯·皮凱提","g":"社會科學","v":"顛覆直覺","h":"財富為什麼總是流向已經有錢的人？","c":["百年資料","貧富差距","資本與成長"],"r":"經濟學巨著，理解不平等的結構。","u":"https://covers.openlibrary.org/b/id/10103429-L.jpg"},{"id":69,"t":"真確","a":"漢斯·羅斯林","g":"社會科學","v":"顛覆直覺","h":"我們以為很了解世界，其實常常比黑猩猩亂猜還糟？","c":["十種直覺偏誤","數據看世界","樂觀的可能"],"r":"用圖表打破對世界的錯誤印象。","u":"https://covers.openlibrary.org/b/id/8186237-L.jpg"},{"id":70,"t":"烏合之眾","a":"古斯塔夫·勒龐","g":"社會科學","v":"顛覆直覺","h":"為什麼一群人聚在一起時，會做出個人不會做的事？","c":["群體心理","情緒傳染","群眾與領袖"],"r":"百年前的群體心理觀察，至今仍被討論。","u":"https://covers.openlibrary.org/b/id/788435-L.jpg"},{"id":71,"t":"娛樂至死","a":"尼爾·波茲曼","g":"社會科學","v":"顛覆直覺","h":"如果一個社會不是被壓迫而亡，而是笑著沉溺於娛樂呢？","c":["電視時代","公共論述","媒介影響"],"r":"媒介批評經典，對照今天的社群媒體特別有感。","u":"https://covers.openlibrary.org/b/id/94285-L.jpg"},{"id":72,"t":"蘋果橘子經濟學","a":"史帝芬·李維特、史帝芬·都伯納","g":"社會科學","v":"顛覆直覺","h":"看似無關的兩件事，背後可能有同一個原因。","c":["用經濟學看日常","意外的因果","有趣的提問"],"r":"用輕鬆的方式讀經濟學，充滿反直覺發現。","u":"https://covers.openlibrary.org/b/id/11172914-L.jpg"},{"id":73,"t":"人類大命運","a":"哈拉瑞","g":"社會科學","v":"世界很大","h":"當演算法比我們更了解自己，人類會走向哪裡？","c":["未來的挑戰","科技與人文","資料宗教"],"r":"從歷史走向未來，思考科技對人的影響。","u":"https://covers.openlibrary.org/b/id/7914168-L.jpg"},{"id":74,"t":"正義：一場思辨之旅","a":"邁可·桑德爾","g":"哲學人文","v":"顛覆直覺","h":"電車要撞向五個人，你會不會把一個人推下去？","c":["道德兩難","課堂思辨","公平與正義"],"r":"哈佛公開課改編，用情境題帶你思考。","u":"https://covers.openlibrary.org/b/id/1129014-L.jpg"},{"id":75,"t":"蘇菲的世界","a":"喬斯坦·賈德","g":"哲學人文","v":"深夜獨處","h":"一個少女收到神秘信件，問她：你是誰？","c":["哲學史旅程","神秘導師","存在的提問"],"r":"用小說讀完西方哲學史，入門首選。","u":"https://covers.openlibrary.org/b/id/223463-L.jpg"},{"id":76,"t":"21世紀的21堂課","a":"哈拉瑞","g":"哲學人文","v":"世界很大","h":"在資訊爆炸的時代，我們最需要搞清楚什麼？","c":["當代議題","科技與政治","意義的追尋"],"r":"短篇論述，適合碎片時間閱讀。","u":"https://covers.openlibrary.org/b/id/13247357-L.jpg"},{"id":77,"t":"沉思錄","a":"馬可·奧理略","g":"哲學人文","v":"深夜獨處","h":"一位皇帝在軍旅中寫給自己的筆記，為什麼流傳了兩千年？","c":["斯多葛哲學","自我對話","面對無常"],"r":"私人筆記成為人生哲學經典。","u":"https://covers.openlibrary.org/b/id/13202688-L.jpg"},{"id":78,"t":"愛的藝術","a":"艾瑞克·佛洛姆","g":"哲學人文","v":"關係練習","h":"愛不是一種感覺，而是一門需要學習的技藝？","c":["愛的能力","成熟與依賴","給予的意義"],"r":"心理學家談愛，適合主題『愛需要練習』。","u":"https://covers.openlibrary.org/b/id/4741809-L.jpg"},{"id":79,"t":"孤獨六講","a":"蔣勳","g":"哲學人文","v":"深夜獨處","h":"孤獨有很多種，你認得自己的是哪一種嗎？","c":["六種孤獨","美學的眼光","與自己相處"],"r":"用美學談孤獨，讓獨處變成值得品味的事。","u":"https://cdn.readmoo.com/cover/a7/g6b7iel.jpg?v=1589516238"},{"id":80,"t":"莊子，從心開始","a":"蔡璧名","g":"哲學人文","v":"與自己和解","h":"兩千多年前的莊子，能怎麼陪現代人鬆開執念？","c":["莊子的故事","身心的安頓","放下比較"],"r":"古典哲學結合身心實踐，讓莊子變得貼近生活。","u":"https://cdn.readmoo.com/cover/im/fjdnpjh.jpg?v=1655694291"},{"id":81,"t":"理想的下午","a":"舒國治","g":"哲學人文","v":"慢慢變好","h":"什麼樣的下午，才稱得上理想？","c":["散步與晃遊","生活的餘裕","城市與地方"],"r":"散文寫閒適生活，給步調太快的人。","u":"https://cdn.readmoo.com/cover/jd/nkkfrid.jpg?v=1612333243"},{"id":82,"t":"第二性","a":"西蒙·波娃","g":"哲學人文","v":"顛覆直覺","h":"女人是天生的，還是被塑造成的？","c":["女性處境","存在哲學","社會與自我"],"r":"女性主義經典，從哲學看性別。","u":"https://covers.openlibrary.org/b/id/78169-L.jpg"},{"id":83,"t":"美麗新世界","a":"阿道斯·赫胥黎","g":"哲學人文","v":"顛覆直覺","h":"如果每個人都被安排得很快樂，那還算自由嗎？","c":["未來社會","快樂與控制","人性的代價"],"r":"反烏托邦小說，對照科技時代發人深省。","u":"https://covers.openlibrary.org/b/id/8231823-L.jpg"},{"id":84,"t":"1984","a":"喬治·歐威爾","g":"哲學人文","v":"顛覆直覺","h":"如果連你心裡想什麼，都被別人知道呢？","c":["老大哥","真相與謊言","個人的抵抗"],"r":"經典政治寓言，關於自由與真相。","u":"https://covers.openlibrary.org/b/id/9267242-L.jpg"},{"id":85,"t":"自私的基因","a":"理查·道金斯","g":"自然科普","v":"顛覆直覺","h":"如果從基因的角度看，生物的行為會變得完全不同。","c":["演化的單位","利他與自私","生命的策略"],"r":"演化生物學經典，改變看世界的角度。","u":"https://covers.openlibrary.org/b/id/133936-L.jpg"},{"id":86,"t":"時間簡史","a":"史蒂芬·霍金","g":"自然科普","v":"世界很大","h":"時間有沒有起點？宇宙會不會有終點？","c":["宇宙起源","黑洞","時間的本質"],"r":"科普經典，帶你思考最大的問題。","u":"https://covers.openlibrary.org/b/id/10432365-L.jpg"},{"id":87,"t":"為什麼要睡覺？","a":"馬修·沃克","g":"自然科普","v":"深夜獨處","h":"睡眠被剝奪時，身體和大腦到底發生了什麼？","c":["睡眠科學","夢與記憶","健康的代價"],"r":"從科學理解睡眠，和情緒健康密切相關。","u":"https://covers.openlibrary.org/b/id/8814155-L.jpg"},{"id":88,"t":"多巴胺國度","a":"安娜·倫伯克","g":"自然科普","v":"顛覆直覺","h":"為什麼快樂越多，我們反而越不滿足？","c":["成癮與獎賞","多巴胺平衡","精神科醫師的案例"],"r":"從大腦科學看現代人的渴望與成癮。","u":"https://covers.openlibrary.org/b/id/11757830-L.jpg"},{"id":89,"t":"植物知道生命的答案","a":"丹尼爾·查莫維茲","g":"自然科普","v":"顛覆直覺","h":"植物沒有眼睛和鼻子，它們怎麼感知世界？","c":["植物的感官","科學實驗","生命的共通"],"r":"植物學寫得像偵探故事，顛覆對植物的印象。","u":"https://covers.openlibrary.org/b/id/10454364-L.jpg"},{"id":90,"t":"寂靜的春天","a":"瑞秋·卡森","g":"自然科普","v":"世界很大","h":"如果有一天春天來了，卻聽不到鳥叫聲呢？","c":["環境警訊","化學物質","人與自然"],"r":"環保經典，用文學筆法寫科學。","u":"https://covers.openlibrary.org/b/id/3825693-L.jpg"},{"id":91,"t":"昆蟲記","a":"法布爾","g":"自然科普","v":"慢慢變好","h":"一個老人花了幾十年，趴在地上觀察小蟲。","c":["昆蟲的生活","耐心觀察","自然的細節"],"r":"經典自然觀察，適合想慢下來的讀者。","u":"https://covers.openlibrary.org/b/id/312452-L.jpg"},{"id":92,"t":"基因：人類最親密的歷史","a":"悉達多·穆克吉","g":"自然科普","v":"世界很大","h":"一段寫在身體裡的密碼，如何塑造了人類的歷史？","c":["基因的發現","家族與遺傳","倫理的提問"],"r":"科學史與家族故事交織，好讀的科普。","u":"https://covers.openlibrary.org/b/id/11320163-L.jpg"},{"id":93,"t":"怦然心動的人生整理魔法","a":"近藤麻理惠","g":"生活風格","v":"慢慢變好","h":"留下讓你怦然心動的東西，其他的好好道謝再放手。","c":["整理與心動","物品的告別","生活空間"],"r":"整理術背後其實是生活態度。","u":"https://covers.openlibrary.org/b/id/10693446-L.jpg"},{"id":94,"t":"斷捨離","a":"山下英子","g":"生活風格","v":"與自己和解","h":"丟掉不需要的東西，其實是在整理自己的心？","c":["減法生活","物品與執念","清爽的空間"],"r":"從整理物品延伸到整理內心。","u":"https://covers.openlibrary.org/b/id/8832114-L.jpg"},{"id":95,"t":"日日是好日","a":"森下典子","g":"生活風格","v":"慢慢變好","h":"學了十五年茶道，才明白『日日是好日』的意思。","c":["茶道練習","四季流轉","平凡的日子"],"r":"從茶道寫生活，步調緩慢溫柔。","u":"https://cdn.readmoo.com/cover/8f/ce9gl88.jpg?v=1531683070"},{"id":96,"t":"過好這一生","a":"蔡瀾","g":"生活風格","v":"被溫柔敲醒","h":"怎樣才算把這一生過好？一位老頑童有他的答案。","c":["吃喝玩樂","人生態度","灑脫自在"],"r":"生活風格散文，輕鬆中帶著智慧。","u":"https://cdn.readmoo.com/cover/pm/rjriutt.jpg?v=1691138022"},{"id":97,"t":"廚房","a":"吉本芭娜娜","g":"文學小說","v":"被溫柔敲醒","h":"失去親人後，她只想睡在廚房旁邊。","c":["哀傷與陪伴","廚房的溫度","重新生活"],"r":"短篇小說寫失去與療癒，溫柔而奇異。","u":"https://covers.openlibrary.org/b/id/409670-L.jpg"},{"id":98,"t":"當下的力量","a":"艾克哈特·托勒","g":"心理勵志","v":"深夜獨處","h":"如果不被過去和未來拉扯，只停留在現在，會發生什麼？","c":["念頭的噪音","臨在的練習","內在的平靜"],"r":"靈性經典，用簡單的提醒把注意力帶回此刻。","u":"https://covers.openlibrary.org/b/id/551262-L.jpg"},{"id":99,"t":"情緒勒索","a":"周慕姿","g":"心理勵志","v":"關係練習","h":"當對方說『你如果不愛我，就會……』，你該怎麼回應？","c":["關係中的操控","害怕與責任","設立界線"],"r":"台灣諮商心理師談關係界線，貼近日常情境。","u":"https://cdn.readmoo.com/cover/79/f96fhcb.jpg?v=1696567331"},{"id":100,"t":"窮查理的普通常識","a":"查理·蒙格","g":"商業理財","v":"顛覆直覺","h":"一位投資大師認為，智慧來自少數幾個跨領域的思考模型。","c":["多元思維","避免愚蠢","演講與談話"],"r":"從投資談思考方法，橫跨心理與決策。","u":"https://covers.openlibrary.org/b/id/8337563-L.jpg"}];
+const VIBES = ["深夜獨處", "被溫柔敲醒", "顛覆直覺", "慢慢變好", "世界很大", "關係練習", "與自己和解"];
+const GENRES = ["心理勵志", "文學小說", "商業理財", "傳記回憶錄", "社會科學", "哲學人文", "自然科普", "生活風格"];
+
+function shuffle(ids) {
+  const a = ids.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function byId(id) { return BOOKS[id - 1]; }
+function addUnique(arr, id) { if (!arr.includes(id)) arr.push(id); }
+
+const state = {
+  deck: shuffle(BOOKS.map(b => b.id)),
+  pos: 0,
+  revealed: false,
+  tab: "flow",
+  vibe: "全部",
+  seen: [],
+  opened: [],
+  saved: [],
+};
+
+function currentBook() {
+  if (state.pos >= state.deck.length) return null;
+  return byId(state.deck[state.pos]);
+}
+function markSeen() {
+  const b = currentBook();
+  if (b) addUnique(state.seen, b.id);
+}
+function goNext() {
+  const wrap = document.getElementById("card-wrap");
+  if (wrap) wrap.classList.add("fly-left");
+  setTimeout(() => {
+    state.revealed = false;
+    state.pos = Math.min(state.pos + 1, state.deck.length);
+    markSeen();
+    render();
+  }, 170);
+}
+function goPrev() {
+  if (state.pos === 0) return;
+  state.revealed = false;
+  state.pos = Math.max(state.pos - 1, 0);
+  markSeen();
+  render();
+}
+function tear() {
+  const b = currentBook();
+  if (!b || state.revealed) return;
+  state.revealed = true;
+  addUnique(state.opened, b.id);
+  render();
+}
+function toggleSave() {
+  const b = currentBook();
+  if (!b) return;
+  const idx = state.saved.indexOf(b.id);
+  if (idx >= 0) state.saved.splice(idx, 1);
+  else state.saved.push(b.id);
+  render();
+}
+function rebuild(vibe) {
+  state.vibe = vibe;
+  const ids = vibe === "全部" ? BOOKS.map(b => b.id) : BOOKS.filter(b => b.v === vibe).map(b => b.id);
+  state.deck = shuffle(ids);
+  state.pos = 0;
+  state.revealed = false;
+  state.tab = "flow";
+  markSeen();
+  render();
+}
+function resetLog() {
+  const b = currentBook();
+  state.seen = b ? [b.id] : [];
+  state.opened = [];
+  state.saved = [];
+  state.revealed = false;
+  render();
+}
+
+function attachDrag(el) {
+  let sx = 0, sy = 0, dx = 0, moved = false, active = false;
+  const skipBadge = document.getElementById("badge-skip");
+  const prevBadge = document.getElementById("badge-prev");
+  el.addEventListener("pointerdown", (e) => {
+    active = true; moved = false; dx = 0;
+    sx = e.clientX; sy = e.clientY;
+    el.classList.add("dragging");
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!active) return;
+    dx = e.clientX - sx;
+    if (Math.abs(dx) > 6 || Math.abs(e.clientY - sy) > 6) moved = true;
+    el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 30) + "deg)";
+    if (skipBadge) skipBadge.style.display = dx < -35 ? "block" : "none";
+    if (prevBadge) prevBadge.style.display = dx > 35 ? "block" : "none";
+  });
+  function end() {
+    if (!active) return;
+    active = false;
+    el.classList.remove("dragging");
+    if (skipBadge) skipBadge.style.display = "none";
+    if (prevBadge) prevBadge.style.display = "none";
+    if (dx < -80) { goNext(); return; }
+    if (dx > 80) { el.style.transform = ""; goPrev(); return; }
+    el.style.transform = "";
+    if (!moved && !state.revealed) tear();
+  }
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+}
+
+window.handleImgErr = function(img, title, author, mini) {
+  const fb = document.createElement("div");
+  fb.className = "cover-fallback";
+  if (mini) {
+    fb.style.padding = "6px 5px 6px 8px";
+    fb.innerHTML = '<div style="font-size:9px;font-weight:700;line-height:1.25;">' + esc(title.slice(0, 12)) + '</div>';
+  } else {
+    fb.innerHTML = '<div style="font-size:10px;opacity:0.65;letter-spacing:1.5px;">SERENDIPAGE EDITION</div>'
+      + '<div style="font-size:16px;font-weight:800;line-height:1.35;">' + esc(title) + '</div>'
+      + '<div style="font-size:11px;opacity:0.75;">' + esc(author) + '</div>';
+  }
+  img.replaceWith(fb);
+};
+
+function renderPhone() {
+  const phone = document.getElementById("phone");
+  const total = state.deck.length;
+  const book = currentBook();
+  const isSaved = book ? state.saved.includes(book.id) : false;
+
+  let body = "";
+  if (state.tab === "saved") {
+    const items = state.saved.length === 0
+      ? '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--sub);font-size:14px;padding:24px;"><div style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:6px;">書單還是空的</div><div>撕開封套後，遇到心動的書按「收藏到書單」，真實書封與當初吸引你的線索都會留在這裡。</div></div>'
+      : state.saved.map(id => {
+          const b = byId(id);
+          return '<div class="saved-item">'
+            + '<div class="mini-cover"><img src="' + esc(b.u) + '" alt="' + esc(b.t) + '" onerror="handleImgErr(this,\'' + esc(b.t).replace(/'/g,"\\'") + '\',\'' + esc(b.a).replace(/'/g,"\\'") + '\',true)" /><div class="cover-sheen"></div></div>'
+            + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">'
+            + '<div><div style="display:flex;justify-content:space-between;gap:6px;"><div style="font-weight:700;font-size:14px;line-height:1.35;">《' + esc(b.t) + '》</div><button onclick="removeSaved(' + id + ')" style="border:none;background:transparent;color:var(--faint);cursor:pointer;font-size:12px;">移除</button></div>'
+            + '<div style="font-size:12px;color:var(--sub);margin-top:2px;">' + esc(b.a) + ' · ' + esc(b.g) + '</div></div>'
+            + '<div style="font-size:12px;color:var(--sub);margin-top:6px;line-height:1.4;font-style:italic;">「' + esc(b.h) + '」</div></div></div>';
+        }).join("");
+    body = '<div class="saved-view"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 2px;"><div style="font-size:16px;font-weight:700;">想讀書單（' + state.saved.length + '）</div><button onclick="setTab(\'flow\')" style="border:none;background:transparent;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;">← 回到盲選</button></div>' + items + '</div>';
+  } else if (!book) {
+    const sg = new Set(state.saved.map(id => byId(id).g)).size;
+    body = '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;">'
+      + '<div style="font-size:20px;font-weight:700;">這疊 ' + total + ' 本都翻完了</div>'
+      + '<div style="color:var(--sub);font-size:14px;line-height:1.6;">共拆封 ' + state.opened.length + ' 本、收藏 ' + state.saved.length + ' 本，橫跨 ' + sg + ' 個閱讀類型。</div>'
+      + '<button class="btn-pill primary" style="flex:none;width:100%;" onclick="rebuild(state.vibe)">重新洗牌再逛一次</button>'
+      + '<button class="btn-pill" style="flex:none;width:100%;" onclick="setTab(\'saved\')">打開想讀書單</button></div>';
+  } else {
+    const peeks = !state.revealed
+      ? (state.pos + 2 < total ? '<div class="peek peek-2"></div>' : '') + (state.pos + 1 < total ? '<div class="peek peek-1"></div>' : '')
+      : '';
+    const cardInner = !state.revealed
+      ? '<div class="kraft-book"><div class="spine-crease"></div><div class="page-lines"></div><div class="kraft-inner">'
+        + '<div class="stamp-row"><span class="no-stamp">NO. ' + String(book.id).padStart(3,"0") + '</span><span class="vibe-tag">' + esc(book.v) + '</span></div>'
+        + '<div class="sealed-label">盲選包裝書・書名與分類已密封</div>'
+        + '<div class="hook-text">' + esc(book.h) + '</div>'
+        + '<div class="kraft-div"></div>'
+        + '<div class="clues-head">封套線索</div>'
+        + book.c.map((c, i) => '<div class="clue-row"><span class="clue-num">0' + (i+1) + '</span><span>' + esc(c) + '</span></div>').join("")
+        + '<div class="tear-strip"><div><div class="tear-title">輕觸撕開封套</div><div class="tear-sub">左滑換下一本・揭曉真實書封</div></div><div class="wax-seal">拆</div></div>'
+        + '</div></div>'
+      : '<div class="reveal-card">'
+        + '<div class="reveal-top"><span class="genre-pill">原來是 · ' + esc(book.g) + '類</span><span style="font-family:ui-monospace,monospace;font-size:11px;color:var(--faint);">NO. ' + String(book.id).padStart(3,"0") + '</span></div>'
+        + '<div class="cover-3d"><img src="' + esc(book.u) + '" alt="' + esc(book.t) + '" onerror="handleImgErr(this,\'' + esc(book.t).replace(/'/g,"\\'") + '\',\'' + esc(book.a).replace(/'/g,"\\'") + '\',false)" /><div class="cover-sheen"></div></div>'
+        + '<div class="book-title">《' + esc(book.t) + '》</div>'
+        + '<div class="book-author">' + esc(book.a) + '</div>'
+        + '<div class="angle-box"><div class="angle-label">為什麼會偶遇這本</div><div class="angle-text">' + esc(book.r) + '</div></div>'
+        + '<div class="hook-echo">封套引子：「' + esc(book.h) + '」</div></div>';
+
+    const actBar = !state.revealed
+      ? '<button class="btn-round" onclick="goPrev()" ' + (state.pos === 0 ? 'disabled' : '') + ' title="上一封">↩</button>'
+        + '<button class="btn-pill" onclick="goNext()">略過，下一本</button>'
+        + '<button class="btn-pill primary" onclick="tear()">撕開封套</button>'
+      : '<button class="btn-pill ' + (isSaved ? 'primary' : '') + '" onclick="toggleSave()">' + (isSaved ? '♥ 已收藏到書單' : '♡ 收藏到書單') + '</button>'
+        + '<button class="btn-pill ' + (!isSaved ? 'primary' : '') + '" onclick="goNext()">下一封 →</button>';
+
+    body = '<div class="stage">' + peeks
+      + '<div class="card-wrap" id="card-wrap"><div class="swipe-badge right" id="badge-skip">略過 →</div><div class="swipe-badge left" id="badge-prev">← 上一封</div>' + cardInner + '</div></div>'
+      + '<div class="actions">' + actBar + '</div>'
+      + '<div class="home-ind"><div></div></div>';
+  }
+
+  phone.innerHTML =
+    '<div class="status-bar"><span>9:41</span><div class="island"></div><div class="battery"><span>5G</span><div class="bat-box"><div class="bat-fill"></div></div></div></div>'
+    + '<div class="app-header"><div><span class="brand-title">SerendiPage</span><span class="brand-sub">' + (state.vibe === "全部" ? "盲選偶遇流" : "氛圍・" + esc(state.vibe)) + '</span></div>'
+    + '<div class="header-right"><span class="prog-pill">' + Math.min(state.pos + 1, total) + ' / ' + total + '</span>'
+    + '<button class="shelf-btn ' + (state.tab === "saved" ? "active" : "") + '" onclick="toggleTab()">書單 ' + state.saved.length + '</button></div></div>'
+    + body;
+
+  const wrap = document.getElementById("card-wrap");
+  if (wrap) attachDrag(wrap);
+}
+
+function renderSide() {
+  const side = document.getElementById("side");
+  const openRate = state.seen.length ? Math.round((state.opened.length / state.seen.length) * 100) : 0;
+  const rows = GENRES.map(g => ({
+    g,
+    pool: BOOKS.filter(b => b.g === g).length,
+    opened: state.opened.filter(id => byId(id).g === g).length,
+    saved: state.saved.filter(id => byId(id).g === g).length,
+  }));
+  const maxG = Math.max(1, ...rows.map(r => r.opened));
+  const savedGenres = new Set(state.saved.map(id => byId(id).g)).size;
+
+  const vibeChips = ["全部"].concat(VIBES).map(v => {
+    const n = v === "全部" ? BOOKS.length : BOOKS.filter(b => b.v === v).length;
+    const label = v === "全部" ? "全部 100 本" : v + " " + n;
+    return '<button class="chip ' + (state.vibe === v ? 'on' : '') + '" onclick="rebuild(\'' + v + '\')">' + label + '</button>';
+  }).join("");
+
+  const bars = rows.map(r =>
+    '<div class="bar-row">'
+    + '<div>' + r.g + ' <span style="color:var(--faint);font-size:11px;">' + r.pool + '</span></div>'
+    + '<div class="bar-track"><div class="bar-open" style="width:' + ((r.opened / maxG) * 100) + '%"></div><div class="bar-save" style="width:' + ((r.saved / maxG) * 100) + '%"></div></div>'
+    + '<div style="text-align:right;font-variant-numeric:tabular-nums;color:var(--sub);">' + r.opened + ' / ' + r.saved + '</div></div>'
+  ).join("");
+
+  side.innerHTML =
+    '<div><h2>偶遇感測試儀表板</h2><div class="side-sub">已載入 100 本真實台灣暢銷書與驗證書封。觀察在未知書名、封面與分類的前提下，你會撕開並收藏哪些原本不會主動挑的類型。</div></div>'
+    + '<div class="pill-row"><button class="chip" onclick="rebuild(state.vibe)">🔀 重新洗牌 100 本</button><button class="chip" onclick="resetLog()">重置測試紀錄</button></div>'
+    + '<div><div style="font-size:13px;color:var(--sub);margin-bottom:8px;">氛圍篩選（切換會重新洗牌）</div><div class="pill-row">' + vibeChips + '</div></div>'
+    + '<div class="metrics">'
+      + '<div class="metric-card"><div class="metric-label">已滑過封數</div><div class="metric-val">' + state.seen.length + '</div></div>'
+      + '<div class="metric-card"><div class="metric-label">已拆封數</div><div class="metric-val">' + state.opened.length + '</div></div>'
+      + '<div class="metric-card"><div class="metric-label">拆封率</div><div class="metric-val">' + openRate + '%</div></div>'
+      + '<div class="metric-card"><div class="metric-label">已收藏數</div><div class="metric-val">' + state.saved.length + '</div></div>'
+    + '</div>'
+    + '<div class="panel"><div style="font-weight:700;font-size:15px;">跨類型偶遇分布</div><div style="font-size:12px;color:var(--sub);margin-top:3px;">各類型「拆封 / 收藏」次數；目前收藏涵蓋 ' + savedGenres + ' 種類型。</div>' + bars
+      + '<div class="legend"><span><span class="dot" style="background:var(--bar-open);"></span>拆封</span><span><span class="dot" style="background:var(--accent);"></span>收藏</span></div></div>'
+    + '<div class="guide"><strong>操作方式</strong>左滑 / ← ：略過，換下一封<br/>輕觸封套 / 撕開封套 / Space / Enter ：揭曉真實書封<br/>右滑 / ↩ ：回到上一封<br/>拆封後 → ：前往下一封</div>';
+}
+
+window.setTab = function(t) { state.tab = t; render(); };
+window.toggleTab = function() { state.tab = state.tab === "saved" ? "flow" : "saved"; render(); };
+window.removeSaved = function(id) { state.saved = state.saved.filter(x => x !== id); render(); };
+window.goNext = goNext;
+window.goPrev = goPrev;
+window.tear = tear;
+window.toggleSave = toggleSave;
+window.rebuild = rebuild;
+window.resetLog = resetLog;
+window.state = state;
+
+window.addEventListener("keydown", (e) => {
+  if (state.tab !== "flow") return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); if (currentBook()) goNext(); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); if (state.revealed && currentBook()) goNext(); else if (!state.revealed) goPrev(); }
+  else if (e.key === " " || e.key === "Enter") { if (!state.revealed && currentBook()) { e.preventDefault(); tear(); } }
+});
+
+function render() { renderPhone(); renderSide(); }
+markSeen();
+render();
+</script>
+</body>
+</html>
